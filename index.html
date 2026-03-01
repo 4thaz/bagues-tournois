@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LA BAGUE DE MES RÊVES</title>
+
+<style>
+body{
+  margin:0;
+  font-family:"Helvetica Neue",Arial;
+  background:linear-gradient(135deg,#ffffff,#fff1f5,#ffffff);
+  overflow-x:hidden;
+}
+
+/* MENU */
+.start-screen{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(135deg,#fff,#ffe4ec,#fff);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  z-index:20;
+  text-align:center;
+  transition:opacity 1s ease;
+}
+
+.start-screen.fade-out{
+  opacity:0;
+  pointer-events:none;
+}
+
+.start-screen h1{
+  font-weight:200;
+  letter-spacing:0.4em;
+  font-size:32px;
+}
+
+.start-screen button{
+  margin-top:40px;
+  padding:18px 40px;
+  border:none;
+  border-radius:30px;
+  background:#f9a8d4;
+  font-size:18px;
+  cursor:pointer;
+  box-shadow:0 0 25px rgba(249,168,212,0.8);
+  transition:0.3s;
+}
+
+.main-title{
+  text-align:center;
+  margin-top:40px;
+  font-weight:200;
+  letter-spacing:0.3em;
+  font-size:28px;
+}
+
+.stage{
+  text-align:center;
+  margin-top:10px;
+  letter-spacing:3px;
+  color:#999;
+  font-size:14px;
+}
+
+.container{
+  max-width:1100px;
+  margin:40px auto 20px auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:40px;
+  padding:20px;
+  transition:opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+  .container{
+    grid-template-columns:1fr;
+    gap:30px;
+  }
+  .card img{
+    height:300px;
+  }
+}
+
+.card{
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(10px);
+  border-radius:30px;
+  padding:20px;
+  border:1px solid #ffe4ec;
+  box-shadow:0 15px 40px rgba(0,0,0,0.08);
+  cursor:pointer;
+  transition:0.3s;
+  text-align:center;
+}
+
+.card:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 40px rgba(249,168,212,0.6);
+}
+
+.card.selected{
+  animation:flash 0.6s ease;
+  box-shadow:0 0 60px rgba(249,168,212,1);
+}
+
+@keyframes flash{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.1);}
+  100%{transform:scale(1);}
+}
+
+.card img{
+  width:100%;
+  height:380px;
+  object-fit:cover;
+  border-radius:25px;
+}
+
+.label{
+  margin-top:15px;
+  letter-spacing:2px;
+  font-weight:300;
+  font-size:14px;
+}
+
+/* BARRE NÉON */
+.progress-wrapper{
+  width:70%;
+  margin:20px auto;
+  height:10px;
+  background:rgba(255,255,255,0.5);
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#ff00cc,#ff99dd);
+  box-shadow:0 0 15px #ff00cc,0 0 30px #ff99dd;
+  transition:0.4s;
+}
+
+/* OVERLAY CINÉMA */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  font-size:28px;
+  letter-spacing:4px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1s ease;
+  z-index:15;
+}
+
+.overlay.show{
+  opacity:1;
+}
+
+.overlay-text{
+  animation:fadeText 2s ease forwards;
+}
+
+@keyframes fadeText{
+  from{opacity:0; transform:scale(0.95);}
+  to{opacity:1; transform:scale(1);}
+}
+
+.winner{
+  text-align:center;
+  margin-top:60px;
+}
+
+/* NOUVELLE ANIMATION CINÉMATIQUE */
+.winner img{
+  width:80%;
+  max-width:400px;
+  border-radius:30px;
+  box-shadow:0 30px 80px rgba(0,0,0,0.2);
+  animation:cinematicReveal 3s ease forwards;
+  opacity:0;
+}
+
+@keyframes cinematicReveal{
+  0%{
+    transform:scale(0.6);
+    opacity:0;
+    filter:blur(10px);
+  }
+  50%{
+    opacity:0.7;
+    filter:blur(3px);
+  }
+  100%{
+    transform:scale(1);
+    opacity:1;
+    filter:blur(0px);
+  }
+}
+
+.cinematic-text{
+  font-size:22px;
+  letter-spacing:6px;
+  font-weight:200;
+  opacity:0;
+  animation:fadeInSlow 2s forwards;
+}
+
+@keyframes fadeInSlow{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+button.restart{
+  margin-top:40px;
+  padding:15px 35px;
+  border:none;
+  border-radius:20px;
+  background:#fbcfe8;
+  cursor:pointer;
+  font-size:16px;
+  opacity:0;
+  animation:fadeInSlow 2s forwards;
+  animation-delay:3s;
+}
+
+/* CONFETTI */
+.confetti{
+  position:fixed;
+  width:8px;
+  height:14px;
+  top:-20px;
+  animation:fall 4s linear forwards;
+}
+
+@keyframes fall{
+  to{transform:translateY(110vh) rotate(720deg);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="start-screen" id="startScreen">
+  <h1>QUELLE SERA LA BAGUE DE TES RÊVES ?</h1>
+  <button onclick="startGame()">COMMENCER</button>
+</div>
+
+<h1 class="main-title">QUELLE SERA LA BAGUE DE TES RÊVES ?</h1>
+<div class="stage" id="stage"></div>
+
+<div class="container" id="container"></div>
+
+<div class="progress-wrapper">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<div class="winner" id="winner"></div>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-text" id="overlayText"></div>
+</div>
+
+<script>
+let images=[];
+for(let i=1;i<=32;i++){
+  images.push("images/design"+i+".jpg");
+}
+
+function shuffle(a){ return a.sort(()=>Math.random()-0.5); }
+
+let round=[];
+let nextRound=[];
+let index=0;
+
+let matchesThisRound=0;
+let totalMatchesThisRound=0;
+
+const container=document.getElementById("container");
+const winnerDiv=document.getElementById("winner");
+const stage=document.getElementById("stage");
+const overlay=document.getElementById("overlay");
+const overlayText=document.getElementById("overlayText");
+const progressBar=document.getElementById("progressBar");
+
+function startGame(){
+  document.getElementById("startScreen").classList.add("fade-out");
+  setTimeout(()=>{
+    round=shuffle([...images]);
+    totalMatchesThisRound=round.length/2;
+    matchesThisRound=0;
+    updateProgress();
+    render();
+  },800);
+}
+
+function updateProgress(){
+  let percent=(matchesThisRound/totalMatchesThisRound)*100;
+  progressBar.style.width=percent+"%";
+}
+
+function getStageName(size){
+  if(size===32) return "1/16 DE FINALE";
+  if(size===16) return "1/8 DE FINALE";
+  if(size===8) return "QUART DE FINALE";
+  if(size===4) return "DEMI-FINALE";
+  if(size===2) return "FINALE 💎";
+  return "";
+}
+
+function render(){
+  container.style.opacity=0;
+  container.style.transform="scale(0.98)";
+  setTimeout(()=>{
+    container.innerHTML="";
+    stage.innerText=getStageName(round.length);
+
+    if(round.length===1){
+      showWinner(round[0]);
+      return;
+    }
+
+    let pair=[round[index],round[index+1]];
+    pair.forEach((img,i)=>{
+      let card=document.createElement("div");
+      card.className="card";
+      card.innerHTML=`<img src="${img}"><div class="label">Choix n°${i+1}</div>`;
+      card.onclick=()=>choose(img,card);
+      container.appendChild(card);
+    });
+
+    container.style.opacity=1;
+    container.style.transform="scale(1)";
+  },300);
+}
+
+function choose(img,card){
+  card.classList.add("selected");
+
+  setTimeout(()=>{
+    matchesThisRound++;
+    updateProgress();
+    nextRound.push(img);
+
+    if(index+2>=round.length){
+      cinematicTransition();
+    }else{
+      index+=2;
+      render();
+    }
+  },400);
+}
+
+function cinematicTransition(){
+  overlayText.innerText="TOUR TERMINÉ";
+  overlay.classList.add("show");
+
+  setTimeout(()=>{
+    round=shuffle([...nextRound]);
+    nextRound=[];
+    index=0;
+    totalMatchesThisRound=round.length/2;
+    matchesThisRound=0;
+    updateProgress();
+
+    overlayText.innerText="PROCHAIN TOUR : "+getStageName(round.length);
+
+    setTimeout(()=>{
+      overlay.classList.remove("show");
+      render();
+    },2000);
+  },2000);
+}
+
+/* FIN CINÉMATIQUE */
+function showWinner(img){
+
+  stage.innerText="";
+  container.style.opacity=0;
+
+  overlay.classList.add("show");
+  overlayText.innerText="APRÈS TOUS CES CHOIX...";
+
+  setTimeout(()=>{
+    overlayText.innerText="UNE SEULE EST RESTÉE...";
+  },2000);
+
+  setTimeout(()=>{
+    overlayText.innerText="LA BAGUE DE TES RÊVES";
+  },4000);
+
+  setTimeout(()=>{
+    overlay.classList.remove("show");
+    container.innerHTML="";
+    winnerDiv.innerHTML=`
+      <div class="cinematic-text">LA BAGUE ÉLUE</div>
+      <br>
+      <img src="${img}">
+      <br><br>
+      <button class="restart" onclick="location.reload()">Recommencer</button>
+    `;
+    launchConfetti();
+  },6000);
+}
+
+function launchConfetti(){
+  for(let i=0;i<200;i++){
+    let c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=["#f9a8d4","#fbcfe8","#ffffff"][Math.floor(Math.random()*3)];
+    c.style.animationDuration=(3+Math.random()*2)+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),5000);
+  }
+}
+</script>
+
+</body>
+</html>
